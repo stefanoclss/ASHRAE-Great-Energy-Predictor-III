@@ -2,8 +2,9 @@
 
 [![Autonomous Synthesis](https://img.shields.io/badge/Synthesized%20By-sovLoop%20(Stealth)-0A66C2?style=for-the-badge)](#how-this-pipeline-was-built)
 [![Foundation LLM](https://img.shields.io/badge/Model-qwen3.5%3A9b-111827?style=for-the-badge)](#how-this-pipeline-was-built)
-[![Validation](https://img.shields.io/badge/5--Fold%20OOF-RMSLE%200.92769-059669?style=for-the-badge)](#verified-validation-benchmark)
+[![Validation](https://img.shields.io/badge/5--Fold%20OOF-RMSLE%200.94134-059669?style=for-the-badge)](#verified-validation-benchmark)
 [![Security](https://img.shields.io/badge/Zero--Pickle-CWE--502%20Compliant-374151?style=for-the-badge)](#governance--production-guarantees)
+[![Kaggle Public Notebook](https://img.shields.io/badge/Kaggle%20Notebook-Public%20Kernel-20BEFF?style=for-the-badge)](https://www.kaggle.com/code/stefanoclss/ashrae-great-energy-predictor-iii)
 [![Kaggle Challenge](https://img.shields.io/badge/Challenge-Benchmark-0284C7?style=for-the-badge)](https://www.kaggle.com/competitions/ashrae-energy-prediction)
 
 > **Autonomous End-to-End Machine Learning Engineering by sovLoop**
@@ -35,9 +36,9 @@ Production data science teams need pipelines that are not only accurate, but **r
 | **Challenge / Dataset** | **ASHRAE - Great Energy Predictor III** (`ashrae-energy-prediction`) |
 | **Target Variable (`y`)** | `meter_reading` (`regression`) |
 | **Evaluation KPI** | `RMSLE` (Lower is better) |
-| **Baseline 5-Fold OOF Score** | `4.25930` |
-| **Champion 5-Fold OOF Score** | **`0.92769`** (`+3.33161` verified lift vs. baseline) |
-| **Cross-Fold Stability (Std. Dev.)** | `±0.03891` across `5` strict folds |
+| **Baseline 5-Fold OOF Score** | `4.30314` |
+| **Champion 5-Fold OOF Score** | **`0.94134`** (`+3.36180` verified lift vs. baseline) |
+| **Cross-Fold Stability (Std. Dev.)** | `±0.04940` across `5` strict folds |
 | **Synthesis LLM** | `qwen3.5:9b` (via **sovLoop**) |
 
 ---
@@ -48,8 +49,8 @@ Every individual model inside the unrestricted ensemble is benchmarked independe
 
 | Model Family (`key`) | Standalone Val Score | Mean Fold Fit | Mean Fold Inference | Ensemble Weight | Deployment Role |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Optuna LightGBM** (`lgbm`) | `0.92469 ± 0.03797` | `24102.8 ms` | `894.46 ms` | `81.9%` | `Best Solo Accuracy` |
-| **Optuna XGBoost** (`xgb`) | `0.97338 ± 0.04747` | `68534.6 ms` | `472.15 ms` | `18.1%` | `Fastest Low-Latency` |
+| **Optuna LightGBM** (`lgbm`) | `0.93989 ± 0.05072` | `21919.1 ms` | `655.40 ms` | `56.4%` | `Best Solo Accuracy` |
+| **Optuna XGBoost** (`xgb`) | `0.94504 ± 0.04799` | `23087.1 ms` | `209.00 ms` | `43.6%` | `Fastest Low-Latency` |
 
 ---
 
@@ -59,8 +60,9 @@ Every row below corresponds to a verified out-of-fold promotion recorded as an *
 
 | Iteration | Module Evolved | Active Synthesis Operations | 5-Fold OOF `RMSLE` | Lift | Engineering Rationale |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Gen 0** | `scaffold` | Baseline initialization | `4.25930` | `baseline` | Deterministic 5-fold leak-free baseline anchor |
-| **Gen 1** | `pipeline/models.py` | `lgbm_optuna_tuned`, `xgb_optuna_tuned` | `0.92769` | `+3.33161` | [Reference Blueprint `ashrae_energy_prediction_gold`] ASHRAE Great Energy Predictor III — Solar-Peak Weather Alignment + Building-Meter HVAC Physics +... |
+| **Gen 0** | `scaffold` | Baseline initialization | `4.30314` | `baseline` | Deterministic 5-fold leak-free baseline anchor |
+| **Gen 1** | `pipeline/models.py` | `lgbm_optuna_tuned` | `0.94754` | `+3.35560` | [Reference Blueprint `ashrae_energy_prediction_gold`] ASHRAE Great Energy Predictor III — Solar-Peak Weather Alignment + Building-Meter HVAC Physics +... |
+| **Gen 2** | `pipeline/models.py` | `lgbm_optuna_tuned`, `xgb_optuna_tuned` | `0.94134` | `+0.00619` | [Phase-2 Neural/Foundation Extension 1/14] Add `xgb_optuna_tuned` onto Phase-1 champion & reweight OOF blend |
 
 ---
 
@@ -72,9 +74,9 @@ flowchart LR
     SPLIT --> PRE["1. Preprocessing: median_impute, oof_target_encoding"]
     PRE --> FEAT["2. Features: row_summary_stats"]
     FEAT --> OBJ["3. Objective: rmsle_log1p_objective"]
-    OBJ --> M0["4. Ensemble: Optuna LightGBM (82%) + Optuna XGBoost (18%)"]
+    OBJ --> M0["4. Ensemble: Optuna LightGBM (56%) + Optuna XGBoost (44%)"]
     M0 --> POST["5. Post-Processing: clip_training_bounds"]
-    POST --> OUT["5-Fold OOF & Holdout (RMSLE = 0.92769)"]
+    POST --> OUT["5-Fold OOF & Holdout (RMSLE = 0.94134)"]
 ```
 
 | Deliverable | Role in Production Workflow |
